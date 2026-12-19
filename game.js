@@ -45,6 +45,65 @@ const TOPICS = {
   ]
 };
 
+const EXTRA_TOPIC_SUBJECTS = {
+  es: [
+    "la astronomía", "la arquitectura", "la cocina", "la fotografía", "la jardinería",
+    "la moda", "la medicina", "la robótica", "la literatura", "la pintura",
+    "la tecnología", "la educación", "la ecología", "la historia", "la geología",
+    "la navegación", "la música clásica", "el cine", "el teatro", "el diseño",
+    "la ciencia", "la artesanía", "la meteorología", "la mitología", "la energía"
+  ],
+  en: [
+    "astronomy", "architecture", "cooking", "photography", "gardening", "fashion",
+    "medicine", "robotics", "literature", "painting", "technology", "education",
+    "ecology", "history", "geology", "navigation", "classical music", "movies",
+    "theater", "design", "science", "crafts", "weather", "mythology", "energy"
+  ],
+  ca: [
+    "l'astronomia", "l'arquitectura", "la cuina", "la fotografia", "la jardineria",
+    "la moda", "la medicina", "la robòtica", "la literatura", "la pintura",
+    "la tecnologia", "l'educació", "l'ecologia", "la història", "la geologia",
+    "la navegació", "la música clàssica", "el cinema", "el teatre", "el disseny",
+    "la ciència", "l'artesania", "la meteorologia", "la mitologia", "l'energia"
+  ]
+};
+
+const EXTRA_TOPIC_CONTEXTS = {
+  es: [
+    "un museo", "una estación espacial", "un mercado", "una biblioteca", "una granja",
+    "un hospital", "una isla", "un castillo", "un aeropuerto", "un parque",
+    "un laboratorio", "un festival", "una ciudad", "un pueblo", "una montaña",
+    "un barco", "un tren", "una escuela", "un taller", "un jardín"
+  ],
+  en: [
+    "a museum", "a space station", "a market", "a library", "a farm", "a hospital",
+    "an island", "a castle", "an airport", "a park", "a laboratory", "a festival",
+    "a city", "a village", "a mountain", "a ship", "a train", "a school",
+    "a workshop", "a garden"
+  ],
+  ca: [
+    "un museu", "una estació espacial", "un mercat", "una biblioteca", "una granja",
+    "un hospital", "una illa", "un castell", "un aeroport", "un parc",
+    "un laboratori", "un festival", "una ciutat", "un poble", "una muntanya",
+    "un vaixell", "un tren", "una escola", "un taller", "un jardí"
+  ]
+};
+
+for (const language of Object.keys(TOPICS)) {
+  const topicPrefix = language === "es"
+    ? "Cosas relacionadas con"
+    : language === "ca"
+      ? "Coses relacionades amb"
+      : "Things related to";
+  const preposition = language === "en" ? "in" : "en";
+  const extraTopics = EXTRA_TOPIC_SUBJECTS[language].flatMap((subject) =>
+    EXTRA_TOPIC_CONTEXTS[language].map(
+      (context) => `${topicPrefix} ${subject} ${preposition} ${context}`
+    )
+  );
+  TOPICS[language].push(...extraTopics);
+}
+
 function normalizeWord(value) {
   if (typeof value !== "string") {
     return "";

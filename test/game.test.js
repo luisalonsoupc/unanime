@@ -1,6 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { normalizeWord, validateWords, scoreRound } = require("../game");
+const { TOPICS, normalizeWord, validateWords, scoreRound } = require("../game");
+
+test("provides 500 additional unique topics for each language", () => {
+  for (const topics of Object.values(TOPICS)) {
+    assert.equal(topics.length, 550);
+    assert.equal(new Set(topics).size, topics.length);
+  }
+});
 
 test("normalizes words to uppercase ASCII letters", () => {
   assert.equal(normalizeWord("pingüíno-azúl!"), "PINGUINOAZUL");
