@@ -13,7 +13,7 @@ npm install
 npm start
 ```
 
-Open <http://localhost:3000> in multiple devices or browser windows. The game creator starts a round after at least two players have joined and everyone is online. Each room is held in server memory, so active games are lost when the service restarts or redeploys.
+Open <http://localhost:3000> in multiple devices or browser windows. Players can enter their name and select an available waiting game from the live list, or join with its six-character room code. The game creator starts a round after at least two players have joined and everyone is online. Each room is held in server memory, so active games are lost when the service restarts or redeploys.
 
 Run the focused game-rule tests with:
 

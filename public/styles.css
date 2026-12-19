@@ -165,6 +165,11 @@ h2 {
   color: var(--ink);
 }
 
+.panel select:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
 .panel input:focus,
 .panel select:focus {
   border-color: #9fbf43;

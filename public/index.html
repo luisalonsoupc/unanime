@@ -46,8 +46,12 @@
             <h2 data-i18n="joinTitle">Unirse a una partida</h2>
             <label for="joinName" data-i18n="nameLabel">Tu nombre</label>
             <input id="joinName" name="name" maxlength="24" autocomplete="nickname" required data-i18n-placeholder="namePlaceholder" placeholder="¿Cómo te llamas?">
-            <label for="roomCodeInput" data-i18n="codeLabel">Código de partida</label>
-            <input id="roomCodeInput" name="roomCode" maxlength="6" autocapitalize="characters" autocomplete="off" required data-i18n-placeholder="codePlaceholder" placeholder="ABC123">
+            <label for="availableRooms" data-i18n="availableGames">Partidas disponibles</label>
+            <select id="availableRooms" name="availableRoom">
+              <option value="" data-i18n="roomsPlaceholder">Selecciona una partida</option>
+            </select>
+            <label for="roomCodeInput" data-i18n="codeLabel">O introduce un código</label>
+            <input id="roomCodeInput" name="roomCode" maxlength="6" autocapitalize="characters" autocomplete="off" data-i18n-placeholder="codePlaceholder" placeholder="ABC123">
             <button class="button button-dark" type="submit" data-i18n="joinButton">Entrar en la partida</button>
           </form>
         </div>

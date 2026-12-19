@@ -26,6 +26,20 @@ function createRoomCode() {
   throw new Error("Unable to allocate a unique room code");
 }
 
+function getAvailableRooms() {
+  return [...rooms.values()]
+    .filter((room) => room.status === "waiting")
+    .map((room) => ({
+      code: room.code,
+      language: room.language,
+      playerCount: room.players.size
+    }));
+}
+
+function broadcastAvailableRooms() {
+  io.emit("available-rooms", getAvailableRooms());
+}
+
 function getPlayer(socket) {
   const room = rooms.get(socket.data.roomCode);
   const player = room && room.players.get(socket.data.playerId);
@@ -90,6 +104,8 @@ function finishRound(room) {
 }
 
 io.on("connection", (socket) => {
+  socket.emit("available-rooms", getAvailableRooms());
+
   socket.on("create-room", (payload, acknowledge) => {
     const name = typeof payload?.name === "string" ? payload.name.trim() : "";
     const language = payload?.language;
@@ -131,6 +147,7 @@ io.on("connection", (socket) => {
     if (typeof acknowledge === "function") {
       acknowledge({ ok: true, roomCode: code, playerId });
     }
+    broadcastAvailableRooms();
     broadcastRoom(room);
   });
 
@@ -160,6 +177,7 @@ io.on("connection", (socket) => {
     if (typeof acknowledge === "function") {
       acknowledge({ ok: true, roomCode: code, playerId });
     }
+    broadcastAvailableRooms();
     broadcastRoom(room);
   });
 
@@ -208,6 +226,7 @@ io.on("connection", (socket) => {
     room.topic = pickTopic(room.language, room.usedTopics);
     room.usedTopics.push(room.topic);
     room.submissions.clear();
+    broadcastAvailableRooms();
     broadcastRoom(room);
     if (typeof acknowledge === "function") {
       acknowledge({ ok: true });

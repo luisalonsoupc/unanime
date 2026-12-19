@@ -6,13 +6,17 @@ const translations = {
     headline: "Pensad igual.<br>Escribid diferente.",
     intro: "Reúne a tus amigos, descubre un tema y encuentra las palabras que tenéis en común.",
     createTitle: "Crear una partida",
+    availableGames: "Partidas disponibles",
+    roomsPlaceholder: "Selecciona una partida",
+    noAvailableGames: "No hay partidas disponibles ahora.",
+    roomPlayers: "{count} jugadores",
     nameLabel: "Tu nombre",
     namePlaceholder: "¿Cómo te llamas?",
     languageLabel: "Idioma de la partida",
     roundsLabel: "Número de rondas",
     createButton: "Crear partida",
     joinTitle: "Unirse a una partida",
-    codeLabel: "Código de partida",
+    codeLabel: "O introduce un código",
     codePlaceholder: "ABC123",
     joinButton: "Entrar en la partida",
     roomLabel: "CÓDIGO DE PARTIDA",
@@ -53,6 +57,7 @@ const translations = {
       invalid_language: "Elige un idioma válido.",
       invalid_rounds: "El número de rondas debe estar entre 1 y 20.",
       room_not_found: "No se ha encontrado esa partida. Comprueba el código.",
+      select_game: "Selecciona una partida o introduce su código.",
       game_started: "Esta partida ya ha empezado y no admite más jugadores.",
       not_host: "Solo quien creó la partida puede hacer eso.",
       not_ready: "La partida no está lista para esa acción.",
@@ -70,13 +75,17 @@ const translations = {
     headline: "Think alike.<br>Write differently.",
     intro: "Gather your friends, discover a topic, and find the words you have in common.",
     createTitle: "Create a game",
+    availableGames: "Available games",
+    roomsPlaceholder: "Select a game",
+    noAvailableGames: "No games are available right now.",
+    roomPlayers: "{count} players",
     nameLabel: "Your name",
     namePlaceholder: "What should we call you?",
     languageLabel: "Game language",
     roundsLabel: "Number of rounds",
     createButton: "Create game",
     joinTitle: "Join a game",
-    codeLabel: "Game code",
+    codeLabel: "Or enter a code",
     codePlaceholder: "ABC123",
     joinButton: "Join game",
     roomLabel: "GAME CODE",
@@ -117,6 +126,7 @@ const translations = {
       invalid_language: "Choose a valid language.",
       invalid_rounds: "The number of rounds must be between 1 and 20.",
       room_not_found: "Game not found. Check the code.",
+      select_game: "Select a game or enter its code.",
       game_started: "This game has already started and cannot accept players.",
       not_host: "Only the game creator can do that.",
       not_ready: "The game is not ready for that action.",
@@ -134,13 +144,17 @@ const translations = {
     headline: "Penseu igual.<br>Escriviu diferent.",
     intro: "Reuneix els amics, descobreix un tema i troba les paraules que teniu en comú.",
     createTitle: "Crear una partida",
+    availableGames: "Partides disponibles",
+    roomsPlaceholder: "Selecciona una partida",
+    noAvailableGames: "Ara mateix no hi ha partides disponibles.",
+    roomPlayers: "{count} jugadors",
     nameLabel: "El teu nom",
     namePlaceholder: "Com et dius?",
     languageLabel: "Idioma de la partida",
     roundsLabel: "Nombre de rondes",
     createButton: "Crear partida",
     joinTitle: "Unir-se a una partida",
-    codeLabel: "Codi de la partida",
+    codeLabel: "O introdueix un codi",
     codePlaceholder: "ABC123",
     joinButton: "Entrar a la partida",
     roomLabel: "CODI DE LA PARTIDA",
@@ -181,6 +195,7 @@ const translations = {
       invalid_language: "Tria un idioma vàlid.",
       invalid_rounds: "El nombre de rondes ha de ser entre 1 i 20.",
       room_not_found: "No s'ha trobat la partida. Comprova el codi.",
+      select_game: "Selecciona una partida o introdueix-ne el codi.",
       game_started: "Aquesta partida ja ha començat i no admet més jugadors.",
       not_host: "Només qui ha creat la partida pot fer-ho.",
       not_ready: "La partida no està preparada per a aquesta acció.",
@@ -204,6 +219,7 @@ const elements = {
   joinForm: document.querySelector("#joinForm"),
   playerName: document.querySelector("#playerName"),
   joinName: document.querySelector("#joinName"),
+  availableRooms: document.querySelector("#availableRooms"),
   language: document.querySelector("#language"),
   rounds: document.querySelector("#rounds"),
   roomCodeInput: document.querySelector("#roomCodeInput"),
@@ -239,6 +255,7 @@ let language = "es";
 let currentState = null;
 let session = readSession();
 let hasJoined = false;
+let availableRooms = [];
 
 function readSession() {
   try {
@@ -262,6 +279,7 @@ function setLanguage(nextLanguage) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.placeholder = translations[language][element.dataset.i18nPlaceholder];
   });
+  renderAvailableRooms();
 }
 
 function showError(element, error) {
@@ -301,6 +319,29 @@ function buildRoundOptions() {
     }
     elements.rounds.append(option);
   }
+}
+
+function renderAvailableRooms() {
+  const selectedRoom = elements.availableRooms.value;
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = availableRooms.length
+    ? translations[language].roomsPlaceholder
+    : translations[language].noAvailableGames;
+  elements.availableRooms.replaceChildren(placeholder);
+
+  availableRooms.forEach((room) => {
+    const option = document.createElement("option");
+    const languageName = { es: "Español", en: "English", ca: "Català" }[room.language];
+    option.value = room.code;
+    option.textContent = `${room.code} · ${translations[language].roomPlayers.replace("{count}", room.playerCount)} · ${languageName}`;
+    elements.availableRooms.append(option);
+  });
+
+  elements.availableRooms.value = availableRooms.some((room) => room.code === selectedRoom)
+    ? selectedRoom
+    : "";
+  elements.availableRooms.disabled = availableRooms.length === 0;
 }
 
 function renderPlayerList(container, players, compact = false) {
@@ -487,7 +528,11 @@ elements.createForm.addEventListener("submit", (event) => {
 elements.joinForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = elements.joinName.value.trim();
-  const roomCode = elements.roomCodeInput.value.trim().toUpperCase();
+  const roomCode = elements.availableRooms.value || elements.roomCodeInput.value.trim().toUpperCase();
+  if (!roomCode) {
+    showError(elements.homeError, "select_game");
+    return;
+  }
   emitWithAck("join-room", { name, roomCode }, elements.homeError);
 });
 
@@ -551,6 +596,10 @@ socket.on("connect", () => {
 });
 
 socket.on("room-state", renderState);
+socket.on("available-rooms", (rooms) => {
+  availableRooms = Array.isArray(rooms) ? rooms : [];
+  renderAvailableRooms();
+});
 socket.on("disconnect", () => {
   if (hasJoined) {
     showError(elements.gameError, "connection");
