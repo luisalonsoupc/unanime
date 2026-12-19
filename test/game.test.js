@@ -1,0 +1,38 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { normalizeWord, validateWords, scoreRound } = require("../game");
+
+test("normalizes words to uppercase ASCII letters", () => {
+  assert.equal(normalizeWord("pingüíno-azúl!"), "PINGUINOAZUL");
+  assert.equal(normalizeWord("ñandú"), "NANDU");
+});
+
+test("requires eight distinct, non-empty normalized words", () => {
+  const valid = validateWords(["árbol", "casa", "sol", "mar", "luna", "flor", "nube", "pez"]);
+  assert.equal(valid.ok, true);
+  assert.deepEqual(valid.words, ["ARBOL", "CASA", "SOL", "MAR", "LUNA", "FLOR", "NUBE", "PEZ"]);
+
+  assert.deepEqual(
+    validateWords(["café", "CAFE", "uno", "dos", "tres", "cuatro", "cinco", "seis"]),
+    { ok: false, error: "duplicate_words" }
+  );
+  assert.deepEqual(
+    validateWords(["!!!", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho"]),
+    { ok: false, error: "invalid_words" }
+  );
+});
+
+test("scores a shared word once for each other player who wrote it", () => {
+  const results = scoreRound(new Map([
+    ["ana", ["SOL", "MAR"]],
+    ["bea", ["SOL", "LUNA"]],
+    ["cami", ["SOL", "MAR"]]
+  ]));
+
+  assert.equal(results.get("ana").score, 3);
+  assert.deepEqual(results.get("ana").words, [
+    { word: "SOL", points: 2 },
+    { word: "MAR", points: 1 }
+  ]);
+  assert.equal(results.get("bea").score, 2);
+});

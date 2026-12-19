@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <title>Unanime — Juego de palabras</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Unanime">
+          <span class="brand-mark" aria-hidden="true">U</span>
+          <span>unanime</span>
+        </a>
+        <p class="tagline" data-i18n="tagline">La misma idea, ocho palabras.</p>
+      </header>
+
+      <section id="homeView" class="view">
+        <div class="intro">
+          <p class="eyebrow">UNANIME</p>
+          <h1 data-i18n="headline">Pensad igual.<br>Escribid diferente.</h1>
+          <p class="intro-copy" data-i18n="intro">Reúne a tus amigos, descubre un tema y encuentra las palabras que tenéis en común.</p>
+        </div>
+
+        <div class="home-grid">
+          <form id="createForm" class="panel">
+            <h2 data-i18n="createTitle">Crear una partida</h2>
+            <label for="playerName" data-i18n="nameLabel">Tu nombre</label>
+            <input id="playerName" name="name" maxlength="24" autocomplete="nickname" required data-i18n-placeholder="namePlaceholder" placeholder="¿Cómo te llamas?">
+            <label for="language" data-i18n="languageLabel">Idioma de la partida</label>
+            <select id="language" name="language">
+              <option value="es" selected>Español</option>
+              <option value="en">English</option>
+              <option value="ca">Català</option>
+            </select>
+            <label for="rounds" data-i18n="roundsLabel">Número de rondas</label>
+            <select id="rounds" name="rounds"></select>
+            <button class="button button-primary" type="submit" data-i18n="createButton">Crear partida</button>
+          </form>
+
+          <form id="joinForm" class="panel panel-secondary">
+            <h2 data-i18n="joinTitle">Unirse a una partida</h2>
+            <label for="joinName" data-i18n="nameLabel">Tu nombre</label>
+            <input id="joinName" name="name" maxlength="24" autocomplete="nickname" required data-i18n-placeholder="namePlaceholder" placeholder="¿Cómo te llamas?">
+            <label for="roomCodeInput" data-i18n="codeLabel">Código de partida</label>
+            <input id="roomCodeInput" name="roomCode" maxlength="6" autocapitalize="characters" autocomplete="off" required data-i18n-placeholder="codePlaceholder" placeholder="ABC123">
+            <button class="button button-dark" type="submit" data-i18n="joinButton">Entrar en la partida</button>
+          </form>
+        </div>
+        <p id="homeError" class="notice notice-error" role="alert" hidden></p>
+      </section>
+
+      <section id="gameView" class="view" hidden>
+        <div class="room-bar">
+          <div>
+            <p class="eyebrow" data-i18n="roomLabel">CÓDIGO DE PARTIDA</p>
+            <strong id="roomCodeDisplay" class="room-code"></strong>
+          </div>
+          <button id="copyCodeButton" class="button button-outline" type="button" data-i18n="copyCode">Copiar código</button>
+        </div>
+
+        <section id="waitingPanel" class="panel game-panel" hidden>
+          <p class="eyebrow" data-i18n="lobbyEyebrow">SALA DE ESPERA</p>
+          <h1 data-i18n="waitingTitle">¡Ya casi estamos!</h1>
+          <p class="muted" data-i18n="waitingCopy">Comparte el código con tus amigos. La partida empieza cuando todos estén conectados.</p>
+          <div class="section-heading">
+            <h2 data-i18n="playersLabel">Jugadores</h2>
+            <span id="playerCount" class="count-pill"></span>
+          </div>
+          <ul id="lobbyPlayers" class="player-list"></ul>
+          <p id="startHint" class="muted small"></p>
+          <button id="startButton" class="button button-primary" type="button" data-i18n="startButton">Empezar partida</button>
+        </section>
+
+        <section id="playPanel" class="panel game-panel" hidden>
+          <div class="round-topline">
+            <span id="roundLabel" class="eyebrow"></span>
+            <span id="progressLabel" class="muted small"></span>
+          </div>
+          <h1 id="topicHeading" class="topic-heading"></h1>
+          <p class="muted" data-i18n="writePrompt">Escribe 8 palabras que te sugiera este tema. Una por casilla, sin repetir.</p>
+          <form id="wordsForm">
+            <div id="wordInputs" class="word-grid"></div>
+            <p id="submittedMessage" class="notice notice-success" hidden></p>
+            <button id="submitButton" class="button button-primary" type="submit" data-i18n="submitButton">Enviar mis palabras</button>
+          </form>
+          <div class="section-heading waiting-players-heading">
+            <h2 data-i18n="playersLabel">Jugadores</h2>
+          </div>
+          <ul id="playingPlayers" class="player-list compact-list"></ul>
+        </section>
+
+        <section id="resultsPanel" class="panel game-panel" hidden>
+          <p id="resultsEyebrow" class="eyebrow"></p>
+          <h1 id="resultsHeading"></h1>
+          <div id="wordResults" class="word-results"></div>
+          <div class="section-heading ranking-heading">
+            <h2 id="rankingHeading"></h2>
+            <span id="roundScoreLabel" class="count-pill"></span>
+          </div>
+          <ol id="rankingList" class="ranking-list"></ol>
+          <p id="hostNextHint" class="muted small"></p>
+          <button id="nextButton" class="button button-primary" type="button"></button>
+        </section>
+
+        <p id="gameError" class="notice notice-error" role="alert" hidden></p>
+        <button id="leaveButton" class="text-button" type="button" data-i18n="leaveButton">Volver al inicio</button>
+      </section>
+    </main>
+    <footer data-i18n="footer">Una partida para jugar en la misma onda.</footer>
+  </body>
+</html>
