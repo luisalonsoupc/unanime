@@ -452,6 +452,46 @@ h2 {
   font-weight: 700;
 }
 
+.ranking-row-final {
+  margin-bottom: 8px;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 10px;
+}
+
+.ranking-row-podium {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ranking-row-first {
+  background: #fff1b8;
+  color: #73510b;
+  box-shadow: inset 4px 0 #d9a514;
+}
+
+.ranking-row-second {
+  background: #eff1f4;
+  color: #59636f;
+  box-shadow: inset 4px 0 #9ba5b1;
+}
+
+.ranking-row-third {
+  background: #f8e2d2;
+  color: #80502e;
+  box-shadow: inset 4px 0 #bd8050;
+}
+
+.ranking-row-muted {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+.ranking-medal {
+  font-size: 24px;
+  text-align: center;
+}
+
 .ranking-score {
   margin-left: auto;
   font-weight: 700;

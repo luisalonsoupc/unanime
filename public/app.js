@@ -256,6 +256,7 @@ let currentState = null;
 let session = readSession();
 let hasJoined = false;
 let availableRooms = [];
+let inputRoundNumber = null;
 
 function readSession() {
   try {
@@ -397,7 +398,10 @@ function renderPlaying(state) {
   elements.progressLabel.textContent = `${state.roundNumber} ${translations[language].of} ${state.totalRounds}`;
   elements.topicHeading.textContent = state.topic;
   const alreadySubmitted = state.players.find((player) => player.id === state.playerId)?.submitted;
-  const previousWords = [...elements.wordInputs.querySelectorAll("input")].map((input) => input.value);
+  const previousWords = state.roundNumber === inputRoundNumber
+    ? [...elements.wordInputs.querySelectorAll("input")].map((input) => input.value)
+    : [];
+  inputRoundNumber = state.roundNumber;
   elements.wordInputs.replaceChildren();
   for (let index = 0; index < 8; index += 1) {
     const wrapper = document.createElement("label");
@@ -468,10 +472,20 @@ function renderResults(state) {
     .sort((left, right) => right.score - left.score || left.name.localeCompare(right.name))
     .forEach((player, index) => {
       const row = document.createElement("li");
-      row.className = "ranking-row";
+      const podiumPlace = ["first", "second", "third"][index];
+      row.className = `ranking-row${isFinal ? " ranking-row-final" : ""}${
+        isFinal && podiumPlace
+          ? ` ranking-row-podium ranking-row-${podiumPlace}`
+          : isFinal
+            ? " ranking-row-muted"
+            : ""
+      }`;
       const position = document.createElement("span");
-      position.className = "ranking-position";
-      position.textContent = `${index + 1}.`;
+      position.className = `ranking-position${isFinal && podiumPlace ? " ranking-medal" : ""}`;
+      position.textContent = isFinal && podiumPlace
+        ? ["🥇", "🥈", "🥉"][index]
+        : `${index + 1}.`;
+      position.setAttribute("aria-label", `${index + 1}`);
       const name = document.createElement("span");
       name.className = "ranking-name";
       name.textContent = player.name;
