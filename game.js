@@ -1,108 +1,35 @@
 const TOPICS = {
-  es: [
-    "Animales", "Comida", "Ciudades", "Deportes", "Cosas de la playa",
-    "Cosas que dan miedo", "Profesiones", "Objetos de una casa", "Medios de transporte",
-    "Cosas que vuelan", "Personajes famosos", "Películas", "Música", "Naturaleza",
-    "Cosas redondas", "Superpoderes", "Cosas que encontrarías en una escuela",
-    "Cosas frías", "Vacaciones", "Emociones", "Inventos", "Colores", "Juegos",
-    "Cosas que hacen ruido", "Cosas que llevarías a una isla desierta", "Espacio",
-    "Cosas pequeñas", "Bebidas", "Fiestas", "Cosas que se pueden abrir",
-    "Cosas que te hacen reír", "Monstruos", "Plantas", "Cosas que hay en el cielo",
-    "Cosas caras", "Cosas que huelen bien", "Aventuras", "Cosas de invierno",
-    "Herramientas", "Cosas que se encuentran en un parque", "Cosas pegajosas",
-    "Personajes de cuentos", "Cosas que se rompen", "Cosas rápidas", "Desayunos",
-    "Cosas que se llevan en un bolsillo", "Cosas mágicas", "Cosas transparentes",
-    "Cosas que se pueden coleccionar", "Cosas que se encuentran bajo tierra"
-  ],
-  en: [
-    "Animals", "Food", "Cities", "Sports", "Things at the beach",
-    "Things that are scary", "Professions", "Household objects", "Transportation",
-    "Things that fly", "Famous people", "Movies", "Music", "Nature",
-    "Round things", "Superpowers", "Things you find at school", "Cold things",
-    "Holidays", "Emotions", "Inventions", "Colors", "Games", "Noisy things",
-    "Things to take to a desert island", "Space", "Small things", "Drinks",
-    "Celebrations", "Things you can open", "Things that make you laugh", "Monsters",
-    "Plants", "Things in the sky", "Expensive things", "Things that smell good",
-    "Adventures", "Winter things", "Tools", "Things in a park", "Sticky things",
-    "Storybook characters", "Things that break", "Fast things", "Breakfast foods",
-    "Things in a pocket", "Magical things", "Transparent things",
-    "Things people collect", "Things underground"
-  ],
-  ca: [
-    "Animals", "Menjar", "Ciutats", "Esports", "Coses de la platja",
-    "Coses que fan por", "Professions", "Objectes de casa", "Mitjans de transport",
-    "Coses que volen", "Persones famoses", "Pel·lícules", "Música", "Natura",
-    "Coses rodones", "Superpoders", "Coses que trobaries en una escola",
-    "Coses fredes", "Vacances", "Emocions", "Invents", "Colors", "Jocs",
-    "Coses que fan soroll", "Coses per endur-te a una illa deserta", "Espai",
-    "Coses petites", "Begudes", "Festes", "Coses que es poden obrir",
-    "Coses que et fan riure", "Monstres", "Plantes", "Coses que hi ha al cel",
-    "Coses cares", "Coses que fan bona olor", "Aventures", "Coses d'hivern",
-    "Eines", "Coses que es troben en un parc", "Coses enganxoses",
-    "Personatges de contes", "Coses que es trenquen", "Coses ràpides", "Esmorzars",
-    "Coses que es poden dur a la butxaca", "Coses màgiques", "Coses transparents",
-    "Coses que es poden col·leccionar", "Coses que hi ha sota terra"
-  ]
+  es: `mamíferos|aves|reptiles|anfibios|peces|insectos|arácnidos|crustáceos|moluscos|dinosaurios|marsupiales|cetáceos|primates|felinos|cánidos|roedores|ungulados|rapaces|aves marinas|aves acuáticas|cosas que flotan|cosas que se hunden|cosas que se desplazan en grupo|cosas que construyen refugios|cosas que viven en agua dulce|cosas que viven en zonas húmedas|cosas que producen sonidos|cosas que cambian de forma|cosas que se almacenan|cosas que se conservan|cosas que se transportan
+árboles|arbustos|hierbas|helechos|musgos|algas|hongos|líquenes|coníferas|palmeras|cactus|suculentas|plantas acuáticas|plantas medicinales|plantas aromáticas|plantas carnívoras|plantas trepadoras|plantas tropicales|plantas alpinas|árboles frutales|árboles caducifolios|árboles perennes|bambúes|cereales|legumbres|hortalizas|verduras|frutas|bayas|cítricos|frutos secos|semillas|raíces|tubérculos|flores|pétalos|hojas|tallos|raíces comestibles|especias|plantas textiles|plantas ornamentales|plantas silvestres|plantas del desierto|plantas de interior
+frutas|hierbas culinarias|setas|quesos|embutidos|panes|pasteles|galletas|postres|sopas|ensaladas|salsas|guisos|arroces|pastas|carnes|pescados|mariscos|huevos|lácteos|aceites|vinagres|mermeladas|conservas|fermentados|chocolates|caramelos|helados|bocadillos|aperitivos|cocinas|recetas|bebidas|zumos|infusiones|cafés|tés|vinos|cervezas|licores|refrescos|aguas minerales
+herramientas|utensilios|muebles|electrodomésticos|vajillas|cubiertos|recipientes|contenedores|envases|tejidos|prendas|calzado|sombreros|joyas|accesorios|juguetes|instrumentos musicales|instrumentos de cuerda|instrumentos de viento|instrumentos de percusión|vehículos|bicicletas|motocicletas|automóviles|camiones|barcos|aviones|trenes|máquinas|motores|materiales|metales|maderas|piedras|minerales|plásticos|vidrios|cerámicas|papeles|cartones|libros|documentos|monedas|sellos|relojes|lámparas|cerraduras|armas|herramientas eléctricas|materiales de construcción
+profesiones|oficios|artesanías|ciencias|humanidades|disciplinas|especialidades|medicina|enfermería|farmacia|veterinaria|biología|botánica|zoología|ecología|geología|astronomía|química|física|matemáticas|informática|ingeniería|arquitectura|carpintería|fontanería|electricidad|agricultura|ganadería|pesca|minería|periodismo|docencia|derecho|economía|filosofía|psicología|sociología|historia|lingüística|traducción|música|pintura|escultura|fotografía|cinematografía|teatro|danza|diseño|gastronomía|navegación
+ciudades|países|islas|continentes|capitales|pueblos|barrios|regiones|provincias|municipios|montañas|volcanes|valles|desiertos|bosques|selvas|praderas|humedales|lagos|ríos|mares|océanos|playas|cuevas|cascadas|glaciares|parques|jardines|reservas naturales|hoteles|hospitales|escuelas|universidades|bibliotecas|museos|teatros|estadios|mercados|aeropuertos|estaciones|puertos|fábricas|talleres|laboratorios|granjas|castillos|palacios|parlamentos|templos|monasterios
+períodos históricos|prehistoria|Edad Media|Renacimiento|Barroco|Ilustración|Antigüedad|Edad Moderna|Edad Contemporánea|Imperio romano|Antiguo Egipto|Grecia clásica|civilizaciones|culturas|mitologías|arqueología|dinastías|imperios|reinos|repúblicas|revoluciones|guerras|tratados|monarquías|democracias|colonialismo|feudalismo|capitalismo|socialismo|comunismo|liberalismo|feminismo|ecologismo|pacifismo|ideologías|religiones|filosofías|leyes|instituciones|gobiernos|sistemas políticos|sistemas económicos|derechos|deberes|tradiciones|costumbres|idiomas|alfabetos|escrituras|símbolos
+emociones|sentimientos|colores|formas|texturas|sonidos|olores|sabores|ideas|conceptos|valores|virtudes|defectos|personalidades|relaciones|amistades|familias|comunidades|sociedades|identidades|memorias|sueños|miedos|deseos|esperanzas|conflictos|acuerdos|celebraciones|ceremonias|festividades|rituales|juegos|deportes|competiciones|pasatiempos|aficiones|artes|géneros literarios|géneros musicales|estilos artísticos|técnicas|materiales artísticos|instrumentos|canciones|poemas|novelas|cuentos|leyendas|fábulas|mitos|personajes
+tecnologías|programas informáticos|aplicaciones|redes|protocolos|dispositivos|ordenadores|teléfonos|sensores|robots|algoritmos|bases de datos|lenguajes de programación|sistemas operativos|inteligencia artificial|telecomunicaciones|ciberseguridad|energías|combustibles|fuentes renovables|magnetismo|radiación|partículas|elementos químicos|compuestos químicos|reacciones químicas|materiales sintéticos|tejidos biológicos|órganos|sistemas corporales|enfermedades|tratamientos|medicamentos|vacunas|microorganismos|bacterias|virus|parásitos|ecosistemas|hábitats|climas|fenómenos meteorológicos|fenómenos geológicos|constelaciones|planetas|satélites|estrellas|galaxias|misiones espaciales
+deportes|atletismo|natación|gimnasia|fútbol|baloncesto|balonmano|voleibol|tenis|bádminton|pádel|rugby|hockey|béisbol|críquet|golf|boxeo|esgrima|judo|karate|taekwondo|escalada|senderismo|ciclismo|esquí|patinaje|surf|remo|vela|piragüismo|ajedrez|juegos de cartas|rompecabezas|manualidades|coleccionismo|jardinería|cocina|costura|cerámica|bricolaje|camping|viajes|lectura|escritura|baile|canto|actuación|modelismo|videojuegos|cosas que vuelan|cosas que nadan|cosas que reptan|cosas que viven bajo tierra|cosas que viven en grupo|cosas que migran|cosas que polinizan|cosas que brillan|cosas que crecen en medios acuáticos|cosas que crecen en árboles|cosas que se cultivan|cosas que se recolectan|cosas que se encuentran en bosques|cosas que se encuentran en ríos|cosas que se encuentran en mares|cosas que se usan en granjas|cosas que ayudan a orientarse|cosas que sirven para medir|cosas que producen energía|cosas que se reciclan|cosas que se pueden reparar|cosas que se pueden construir|cosas que se pueden coleccionar|cosas que se usan para cocinar|cosas que abrigan|paleontología|oceanografía|meteorología|demografía|heráldica|apicultura|viticultura|urbanismo|ornitología|entomología|mineralogía|etnografía|cartografía|numismática|filatelia|sericicultura|silvicultura`.split(/[|\r\n]+/),
+  en: `mammals|birds|reptiles|amphibians|fish|insects|arachnids|crustaceans|mollusks|dinosaurs|marsupials|cetaceans|primates|felines|canines|rodents|ungulates|birds of prey|seabirds|waterfowl|things that float|things that sink|things that move in groups|things that build shelters|things that live in freshwater|things that live in wetlands|things that make sounds|things that change shape|things that are stored|things that are preserved|things that are transported
+trees|shrubs|herbs|ferns|mosses|algae|fungi|lichens|conifers|palms|cacti|succulents|aquatic plants|medicinal plants|aromatic plants|carnivorous plants|climbing plants|tropical plants|alpine plants|fruit trees|deciduous trees|evergreen trees|bamboo|cereals|legumes|vegetables|greens|fruits|berries|citrus fruits|nuts|seeds|roots|tubers|flowers|petals|leaves|stems|edible roots|spices|fiber crops|ornamental plants|wild plants|desert plants|houseplants
+fruits|culinary herbs|mushrooms|cheeses|cold cuts|breads|cakes|cookies|desserts|soups|salads|sauces|stews|rice dishes|pastas|meats|fish dishes|seafood|eggs|dairy products|oils|vinegars|jams|preserves|fermented foods|chocolates|candies|ice creams|sandwiches|snacks|cuisines|recipes|beverages|juices|herbal teas|coffees|teas|wines|beers|spirits|soft drinks|mineral waters
+tools|utensils|furniture|appliances|dinnerware|cutlery|containers|storage boxes|packaging|fabrics|clothing|footwear|hats|jewelry|accessories|toys|musical instruments|string instruments|wind instruments|percussion instruments|vehicles|bicycles|motorcycles|cars|trucks|ships|aircraft|trains|machines|engines|materials|metals|woods|stones|minerals|plastics|glassware|ceramics|papers|cardboard|books|documents|coins|stamps|watches|lamps|locks|weapons|power tools|building materials
+professions|trades|crafts|sciences|humanities|disciplines|specialties|medicine|nursing|pharmacy|veterinary medicine|biology|botany|zoology|ecology|geology|astronomy|chemistry|physics|mathematics|computing|engineering|architecture|carpentry|plumbing|electrical work|agriculture|livestock farming|fishing|mining|journalism|teaching|law|economics|philosophy|psychology|sociology|history|linguistics|translation|music|painting|sculpture|photography|film|theater|dance|design|gastronomy|navigation
+cities|countries|islands|continents|capitals|towns|neighborhoods|regions|provinces|municipalities|mountains|volcanoes|valleys|deserts|forests|jungles|grasslands|wetlands|lakes|rivers|seas|oceans|beaches|caves|waterfalls|glaciers|parks|gardens|nature reserves|hotels|hospitals|schools|universities|libraries|museums|theaters|stadiums|markets|airports|stations|harbors|factories|workshops|laboratories|farms|castles|palaces|parliaments|temples|monasteries
+historical periods|prehistory|Middle Ages|Renaissance|Baroque|Enlightenment|antiquity|early modern period|modern era|Roman Empire|ancient Egypt|classical Greece|civilizations|cultures|mythologies|archaeology|dynasties|empires|kingdoms|republics|revolutions|wars|treaties|monarchies|democracies|colonialism|feudalism|capitalism|socialism|communism|liberalism|feminism|environmentalism|pacifism|ideologies|religions|philosophies|laws|institutions|governments|political systems|economic systems|rights|duties|traditions|customs|languages|alphabets|scripts|symbols
+emotions|feelings|colors|shapes|textures|sounds|smells|tastes|ideas|concepts|values|virtues|flaws|personalities|relationships|friendships|families|communities|societies|identities|memories|dreams|fears|desires|hopes|conflicts|agreements|celebrations|ceremonies|festivals|rituals|games|sports|competitions|pastimes|hobbies|arts|literary genres|music genres|art movements|techniques|art materials|instruments|songs|poems|novels|stories|legends|fables|myths|characters
+technologies|software|applications|networks|protocols|devices|computers|phones|sensors|robots|algorithms|databases|programming languages|operating systems|artificial intelligence|telecommunications|cybersecurity|energies|fuels|renewable sources|electricity|magnetism|radiation|particles|chemical elements|chemical compounds|chemical reactions|synthetic materials|biological tissues|organs|body systems|diseases|treatments|medicines|vaccines|microorganisms|bacteria|viruses|parasites|ecosystems|habitats|climates|weather phenomena|geological phenomena|constellations|planets|satellites|stars|galaxies|space missions
+sports|track and field|swimming|gymnastics|soccer|basketball|handball|volleyball|tennis|badminton|paddle tennis|rugby|hockey|baseball|cricket|golf|boxing|fencing|judo|karate|taekwondo|climbing|hiking|cycling|skiing|skating|surfing|rowing|sailing|canoeing|chess|card games|puzzles|collecting|gardening|cooking|sewing|woodworking|camping|travel|reading|writing|dancing|singing|acting|model making|video games|things that fly|things that swim|things that crawl|things that live underground|things that live in groups|things that migrate|things that pollinate|things that glow|things that grow in water|things that grow on trees|things that are cultivated|things that can be harvested|things found in forests|things found in rivers|things found in oceans|things used on farms|things that help with navigation|things used to measure|things that produce energy|things that can be recycled|things that can be repaired|things that can be built|things that can be collected|things used for cooking|things that provide warmth|paleontology|oceanography|meteorology|demography|heraldry|apiculture|viticulture|urban planning|ornithology|entomology|mineralogy|ethnography|cartography|numismatics|philately|sericulture|silviculture|childcare`.split(/[|\r\n]+/),
+  ca: `mamífers|ocells|rèptils|amfibis|peixos|insectes|aràcnids|crustacis|mol·luscs|dinosaures|marsupials|cetacis|primats|fèlids|cànids|rosegadors|ungulats|rapinyaires|ocells marins|aus aquàtiques|coses que suren|coses que s'enfonsen|coses que es desplacen en grup|coses que construeixen refugis|coses que viuen en aigua dolça|coses que viuen en zones humides|coses que produeixen sons|coses que canvien de forma|coses que s'emmagatzemen|coses que es conserven|coses que es transporten
+arbres|arbustos|herbes|falgueres|molses|algues|fongs|líquens|coníferes|palmeres|cactus|suculentes|plantes aquàtiques|plantes medicinals|plantes aromàtiques|plantes carnívores|plantes enfiladisses|plantes tropicals|plantes alpines|arbres fruiters|arbres caducifolis|arbres perennifolis|bambús|cereals|llegums|hortalisses|verdures|fruites|baies|cítrics|fruita seca|llavors|arrels|tubercles|flors|pètals|fulles|tiges|arrels comestibles|espècies|plantes tèxtils|plantes ornamentals|plantes silvestres|plantes del desert|plantes d'interior
+fruites|herbes culinàries|bolets|formatges|embotits|pans|pastissos|galetes|postres|sopes|amanides|salses|estofats|arrossos|pastes|carns|plats de peix|marisc|ous|productes lactis|olis|vinagres|melmelades|conserves|fermentats|xocolates|caramels|gelats|entrepans|aperitius|cuines|receptes|begudes|sucs|infusions|cafès|tes|vins|cerveses|licors|refrescos|aigües minerals
+eines|estris|mobles|electrodomèstics|vaixelles|coberts|recipients|contenidors|envasos|teixits|peces de vestir|calçat|barrets|joies|complements|joguines|instruments musicals|instruments de corda|instruments de vent|instruments de percussió|vehicles|bicicletes|motocicletes|automòbils|camions|vaixells|aeronaus|trens|màquines|motors|materials|metalls|fustes|pedres|minerals|plàstics|vidres|ceràmiques|papers|cartrons|llibres|documents|monedes|segells|rellotges|llums|panys|armes|eines elèctriques|materials de construcció
+professions|oficis|artesanies|ciències|humanitats|disciplines|especialitats|medicina|infermeria|farmàcia|veterinària|biologia|botànica|zoologia|ecologia|geologia|astronomia|química|física|matemàtiques|informàtica|enginyeria|arquitectura|fusteria|fontaneria|electricitat|agricultura|ramaderia|pesca|mineria|periodisme|docència|dret|economia|filosofia|psicologia|sociologia|història|lingüística|traducció|música|pintura|escultura|fotografia|cinematografia|teatre|dansa|disseny|gastronomia|navegació
+ciutats|països|illes|continents|capitals|pobles|barris|regions|províncies|municipis|muntanyes|volcans|valls|deserts|boscos|selves|praderies|aiguamolls|llacs|rius|mars|oceans|platges|coves|cascades|glaceres|parcs|jardins|reserves naturals|hotels|hospitals|escoles|universitats|biblioteques|museus|teatres|estadis|mercats|aeroports|estacions|ports|fàbriques|tallers|laboratoris|granges|castells|palaus|parlaments|temples|monestirs
+períodes històrics|prehistòria|edat mitjana|Renaixement|Barroc|Il·lustració|antiguitat|edat moderna|edat contemporània|Imperi romà|antic Egipte|Grècia clàssica|civilitzacions|cultures|mitologies|arqueologia|dinasties|imperis|regnes|repúbliques|revolucions|guerres|tractats|monarquies|democràcies|colonialisme|feudalisme|capitalisme|socialisme|comunisme|liberalisme|feminisme|ecologisme|pacifisme|ideologies|religions|filosofies|lleis|institucions|governs|sistemes polítics|sistemes econòmics|drets|deures|tradicions|costums|llengües|alfabets|escriptures|símbols
+emocions|sentiments|colors|formes|textures|sons|olors|sabors|idees|conceptes|valors|virtuts|defectes|personalitats|relacions|amistats|famílies|comunitats|societats|identitats|records|somnis|pors|desitjos|esperances|conflictes|acords|celebracions|cerimònies|festivitats|rituals|jocs|esports|competicions|passatemps|aficions|arts|gèneres literaris|gèneres musicals|corrents artístics|tècniques|materials artístics|instruments|cançons|poemes|novel·les|contes|llegendes|faules|mites|personatges
+tecnologies|programes informàtics|aplicacions|xarxes|protocols|dispositius|ordinadors|telèfons|sensors|robots|algorismes|bases de dades|llenguatges de programació|sistemes operatius|intel·ligència artificial|telecomunicacions|ciberseguretat|energies|combustibles|fonts renovables|magnetisme|radiació|partícules|elements químics|compostos químics|reaccions químiques|materials sintètics|teixits biològics|òrgans|sistemes corporals|malalties|tractaments|medicaments|vacunes|microorganismes|bacteris|virus|paràsits|ecosistemes|hàbitats|climes|fenòmens meteorològics|fenòmens geològics|constel·lacions|planetes|satèl·lits|estrelles|galàxies|missions espacials
+esports|atletisme|natació|gimnàstica|futbol|bàsquet|handbol|voleibol|tennis|bàdminton|pàdel|rugbi|hoquei|beisbol|criquet|golf|boxa|esgrima|judo|karate|taekwondo|escalada|senderisme|ciclisme|esquí|patinatge|surf|rem|vela|piragüisme|escacs|jocs de cartes|trencaclosques|manualitats|col·leccionisme|jardineria|cuina|costura|ceràmica|càmping|viatges|lectura|escriptura|ball|cant|interpretació|maquetisme|videojocs|coses que volen|coses que neden|coses que s'arrosseguen|coses que viuen sota terra|coses que viuen en grup|coses que migren|coses que pol·linitzen|coses que brillen|coses que creixen en medis aquàtics|coses que creixen en arbres|coses que es cultiven|coses que es recol·lecten|coses que es troben en boscos|coses que es troben en rius|coses que es troben en mars|coses que s'utilitzen en granges|coses que ajuden a orientar-se|coses que serveixen per mesurar|coses que produeixen energia|coses que es reciclen|coses que es poden reparar|coses que es poden construir|coses que es poden col·leccionar|coses que s'utilitzen per cuinar|coses que abriguen|paleontologia|oceanografia|meteorologia|demografia|heràldica|apicultura|viticultura|urbanisme|ornitologia|entomologia|mineralogia|etnografia|cartografia|numismàtica|filatèlia|sericicultura|silvicultura|puericultura`.split(/[|\r\n]+/)
 };
-
-const EXTRA_TOPIC_SUBJECTS = {
-  es: [
-    "la astronomía", "la arquitectura", "la cocina", "la fotografía", "la jardinería",
-    "la moda", "la medicina", "la robótica", "la literatura", "la pintura",
-    "la tecnología", "la educación", "la ecología", "la historia", "la geología",
-    "la navegación", "la música clásica", "el cine", "el teatro", "el diseño",
-    "la ciencia", "la artesanía", "la meteorología", "la mitología", "la energía"
-  ],
-  en: [
-    "astronomy", "architecture", "cooking", "photography", "gardening", "fashion",
-    "medicine", "robotics", "literature", "painting", "technology", "education",
-    "ecology", "history", "geology", "navigation", "classical music", "movies",
-    "theater", "design", "science", "crafts", "weather", "mythology", "energy"
-  ],
-  ca: [
-    "l'astronomia", "l'arquitectura", "la cuina", "la fotografia", "la jardineria",
-    "la moda", "la medicina", "la robòtica", "la literatura", "la pintura",
-    "la tecnologia", "l'educació", "l'ecologia", "la història", "la geologia",
-    "la navegació", "la música clàssica", "el cinema", "el teatre", "el disseny",
-    "la ciència", "l'artesania", "la meteorologia", "la mitologia", "l'energia"
-  ]
-};
-
-const EXTRA_TOPIC_CONTEXTS = {
-  es: [
-    "un museo", "una estación espacial", "un mercado", "una biblioteca", "una granja",
-    "un hospital", "una isla", "un castillo", "un aeropuerto", "un parque",
-    "un laboratorio", "un festival", "una ciudad", "un pueblo", "una montaña",
-    "un barco", "un tren", "una escuela", "un taller", "un jardín"
-  ],
-  en: [
-    "a museum", "a space station", "a market", "a library", "a farm", "a hospital",
-    "an island", "a castle", "an airport", "a park", "a laboratory", "a festival",
-    "a city", "a village", "a mountain", "a ship", "a train", "a school",
-    "a workshop", "a garden"
-  ],
-  ca: [
-    "un museu", "una estació espacial", "un mercat", "una biblioteca", "una granja",
-    "un hospital", "una illa", "un castell", "un aeroport", "un parc",
-    "un laboratori", "un festival", "una ciutat", "un poble", "una muntanya",
-    "un vaixell", "un tren", "una escola", "un taller", "un jardí"
-  ]
-};
-
-for (const language of Object.keys(TOPICS)) {
-  const topicPrefix = language === "es"
-    ? "Cosas relacionadas con"
-    : language === "ca"
-      ? "Coses relacionades amb"
-      : "Things related to";
-  const preposition = language === "en" ? "in" : "en";
-  const extraTopics = EXTRA_TOPIC_SUBJECTS[language].flatMap((subject) =>
-    EXTRA_TOPIC_CONTEXTS[language].map(
-      (context) => `${topicPrefix} ${subject} ${preposition} ${context}`
-    )
-  );
-  TOPICS[language].push(...extraTopics);
-}
 
 function normalizeWord(value) {
   if (typeof value !== "string") {

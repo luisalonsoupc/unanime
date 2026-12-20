@@ -2,10 +2,25 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { TOPICS, normalizeWord, validateWords, scoreRound } = require("../game");
 
-test("provides 500 additional unique topics for each language", () => {
+test("provides 500 unique topics for each language", () => {
+  assert.deepEqual(Object.keys(TOPICS).sort(), ["ca", "en", "es"]);
   for (const topics of Object.values(TOPICS)) {
-    assert.equal(topics.length, 550);
+    assert.equal(topics.length, 500);
     assert.equal(new Set(topics).size, topics.length);
+  }
+});
+
+test("uses broad animal groups instead of specific animal topics", () => {
+  const examples = {
+    es: ["salamandras", "tiburones", "loros"],
+    en: ["salamanders", "sharks", "parrots"],
+    ca: ["salamandres", "taurons", "lloros"]
+  };
+
+  for (const [language, topics] of Object.entries(examples)) {
+    for (const topic of topics) {
+      assert.equal(TOPICS[language].includes(topic), false);
+    }
   }
 });
 
