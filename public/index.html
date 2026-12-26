@@ -43,14 +43,8 @@
               <input id="timeLimitEnabled" class="option-checkbox" type="checkbox">
               <span data-i18n="timeLimitOption">Limitar el tiempo para escribir</span>
             </label>
-            <label for="timeLimitSeconds" data-i18n="timeLimitLabel">Tiempo por ronda</label>
-            <select id="timeLimitSeconds" name="timeLimitSeconds" disabled>
-              <option value="30">30 s</option>
-              <option value="60" selected>60 s</option>
-              <option value="90">90 s</option>
-              <option value="120">120 s</option>
-              <option value="180">180 s</option>
-            </select>
+            <label for="timeLimitSeconds" data-i18n="timeLimitLabel">Tiempo por ronda (segundos)</label>
+            <input id="timeLimitSeconds" name="timeLimitSeconds" type="number" min="1" max="2147483" step="1" value="60" required disabled>
             <label class="option-label" for="rewardSubmissionOrder">
               <input id="rewardSubmissionOrder" class="option-checkbox" type="checkbox">
               <span data-i18n="submissionOrderOption">Bonificar por enviar antes</span>

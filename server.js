@@ -9,7 +9,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 const rooms = new Map();
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const ROUND_TIME_LIMITS = [30, 60, 90, 120, 180];
+const MAX_ROUND_TIME_SECONDS = Math.floor(2147483647 / 1000);
 
 app.use(express.static("public"));
 app.get("/healthz", (_request, response) => response.status(200).send("ok"));
@@ -161,7 +161,11 @@ io.on("connection", (socket) => {
       sendError(acknowledge, "invalid_rounds");
       return;
     }
-    if (!ROUND_TIME_LIMITS.includes(timeLimitSeconds) && timeLimitSeconds !== 0) {
+    if (timeLimitSeconds !== 0 && (
+      !Number.isInteger(timeLimitSeconds) ||
+      timeLimitSeconds < 1 ||
+      timeLimitSeconds > MAX_ROUND_TIME_SECONDS
+    )) {
       sendError(acknowledge, "invalid_time_limit");
       return;
     }
