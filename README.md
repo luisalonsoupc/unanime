@@ -1,8 +1,8 @@
 # Unanime
 
-Unanime is a real-time multiplayer word-association game. A game creator chooses Spanish, English, or Catalan and 1–20 rounds (Spanish is the default). Players join with a six-character room code, then each round everyone submits eight different words for the same randomly selected topic.
+Unanime is a real-time multiplayer word-association game. A game creator chooses Spanish, English, or Catalan and 1–20 rounds (Spanish is the default). Players join with a six-character room code, then each round everyone submits up to eight different words for the same randomly selected topic.
 
-Words are normalized to uppercase A–Z with accents and punctuation removed. For each word, a player earns one point for every other player who submitted that word. Round results show each player's words and points, and the live ranking accumulates scores across rounds.
+Games can optionally set a per-round writing limit of 30 seconds to 3 minutes; the server ends the round when it expires, and scores only submitted words and words written in saved drafts. Games can also enable an optional submission-order bonus: in addition to the usual point per matching player, a player earns one extra point for each matching player who submitted later. Words are normalized to uppercase A–Z with accents and punctuation removed. Round results show each player's words and points, and the live ranking accumulates scores across rounds.
 
 ## Run locally
 

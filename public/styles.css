@@ -170,6 +170,23 @@ h2 {
   cursor: not-allowed;
 }
 
+.panel .option-checkbox {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--green-dark);
+}
+
+.option-label {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+}
+
+.option-description {
+  margin: -4px 0 10px;
+}
+
 .panel input:focus,
 .panel select:focus {
   border-color: #9fbf43;
@@ -359,6 +376,11 @@ h2 {
 
 .round-topline .eyebrow {
   margin: 0;
+}
+
+.round-topline {
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .topic-heading {

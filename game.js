@@ -59,7 +59,27 @@ function validateWords(values) {
   return { ok: true, words };
 }
 
-function scoreRound(submissions) {
+function normalizeDraftWords(values) {
+  if (!Array.isArray(values) || values.length > 8 || values.some((value) => typeof value !== "string")) {
+    return { ok: false, error: "invalid_words" };
+  }
+  const words = [];
+  for (const value of values) {
+    const word = normalizeWord(value);
+    if (!word) {
+      continue;
+    }
+    if (word.length > 32) {
+      return { ok: false, error: "invalid_words" };
+    }
+    if (!words.includes(word)) {
+      words.push(word);
+    }
+  }
+  return { ok: true, words };
+}
+
+function scoreRound(submissions, rewardSubmissionOrder = false, orderedPlayerIds = [...submissions.keys()]) {
   const counts = new Map();
   for (const words of submissions.values()) {
     for (const word of words) {
@@ -69,10 +89,16 @@ function scoreRound(submissions) {
 
   const results = new Map();
   for (const [playerId, words] of submissions) {
-    const wordScores = words.map((word) => ({
-      word,
-      points: (counts.get(word) || 0) - 1
-    }));
+    const wordScores = words.map((word) => {
+      const basePoints = (counts.get(word) || 0) - 1;
+      const submissionIndex = orderedPlayerIds.indexOf(playerId);
+      const orderBonus = rewardSubmissionOrder && submissionIndex !== -1
+        ? orderedPlayerIds.slice(submissionIndex + 1).filter((otherPlayerId) => submissions.get(otherPlayerId)?.includes(word)).length
+        : 0;
+      return rewardSubmissionOrder
+        ? { word, points: basePoints + orderBonus, orderBonus }
+        : { word, points: basePoints };
+    });
     results.set(playerId, {
       words: wordScores,
       score: wordScores.reduce((total, entry) => total + entry.points, 0)
@@ -90,4 +116,4 @@ function pickTopic(language, usedTopics = []) {
   return choices[Math.floor(Math.random() * choices.length)];
 }
 
-module.exports = { TOPICS, normalizeWord, validateWords, scoreRound, pickTopic };
+module.exports = { TOPICS, normalizeWord, validateWords, normalizeDraftWords, scoreRound, pickTopic };

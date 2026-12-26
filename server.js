@@ -2,13 +2,14 @@ const express = require("express");
 const http = require("http");
 const { randomUUID } = require("crypto");
 const { Server } = require("socket.io");
-const { TOPICS, validateWords, scoreRound, pickTopic } = require("./game");
+const { TOPICS, validateWords, normalizeDraftWords, scoreRound, pickTopic } = require("./game");
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 const rooms = new Map();
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ROUND_TIME_LIMITS = [30, 60, 90, 120, 180];
 
 app.use(express.static("public"));
 app.get("/healthz", (_request, response) => response.status(200).send("ok"));
@@ -64,6 +65,10 @@ function makeSnapshot(room, playerId) {
     roomCode: room.code,
     language: room.language,
     totalRounds: room.totalRounds,
+    timeLimitSeconds: room.timeLimitSeconds,
+    timeRemainingMs: room.timedRoundEndsAt ? Math.max(0, room.timedRoundEndsAt - Date.now()) : null,
+    rewardSubmissionOrder: room.rewardSubmissionOrder,
+    draftWords: room.drafts.get(playerId) || null,
     roundNumber: room.roundNumber,
     topic: room.topic,
     status: room.status,
@@ -94,13 +99,42 @@ function sendError(acknowledge, error) {
   }
 }
 
-function finishRound(room) {
-  room.roundResults = scoreRound(room.submissions);
+function finishRound(room, includeDrafts = false) {
+  if (room.roundTimer) {
+    clearTimeout(room.roundTimer);
+    room.roundTimer = null;
+  }
+  room.timedRoundEndsAt = null;
+  const submittedPlayerIds = [...room.submissions.keys()];
+  if (includeDrafts) {
+    for (const [playerId, words] of room.drafts) {
+      if (!room.submissions.has(playerId) && words.length > 0) {
+        room.submissions.set(playerId, words);
+      }
+    }
+  }
+  room.roundResults = scoreRound(room.submissions, room.rewardSubmissionOrder, submittedPlayerIds);
+  room.drafts.clear();
   for (const [playerId, result] of room.roundResults) {
     room.players.get(playerId).score += result.score;
   }
   room.status = room.roundNumber === room.totalRounds ? "finished" : "results";
   broadcastRoom(room);
+}
+
+function startRoundTimer(room) {
+  if (!room.timeLimitSeconds) {
+    room.timedRoundEndsAt = null;
+    return;
+  }
+  room.timedRoundEndsAt = Date.now() + room.timeLimitSeconds * 1000;
+  const roundNumber = room.roundNumber;
+  room.roundTimer = setTimeout(() => {
+    if (room.status === "playing" && room.roundNumber === roundNumber) {
+      finishRound(room, true);
+    }
+  }, room.timeLimitSeconds * 1000);
+  room.roundTimer.unref();
 }
 
 io.on("connection", (socket) => {
@@ -110,6 +144,10 @@ io.on("connection", (socket) => {
     const name = typeof payload?.name === "string" ? payload.name.trim() : "";
     const language = payload?.language;
     const rounds = Number(payload?.rounds);
+    const timeLimitSeconds = payload?.timeLimitSeconds === 0 || payload?.timeLimitSeconds === null || payload?.timeLimitSeconds === undefined
+      ? 0
+      : Number(payload.timeLimitSeconds);
+    const rewardSubmissionOrder = payload?.rewardSubmissionOrder === true;
 
     if (!name || name.length > 24) {
       sendError(acknowledge, "invalid_name");
@@ -123,6 +161,10 @@ io.on("connection", (socket) => {
       sendError(acknowledge, "invalid_rounds");
       return;
     }
+    if (!ROUND_TIME_LIMITS.includes(timeLimitSeconds) && timeLimitSeconds !== 0) {
+      sendError(acknowledge, "invalid_time_limit");
+      return;
+    }
 
     const code = createRoomCode();
     const playerId = randomUUID();
@@ -130,6 +172,8 @@ io.on("connection", (socket) => {
       code,
       language,
       totalRounds: rounds,
+      timeLimitSeconds,
+      rewardSubmissionOrder,
       hostId: playerId,
       players: new Map(),
       status: "waiting",
@@ -137,7 +181,10 @@ io.on("connection", (socket) => {
       usedTopics: [],
       topic: null,
       submissions: new Map(),
-      roundResults: null
+      drafts: new Map(),
+      roundResults: null,
+      roundTimer: null,
+      timedRoundEndsAt: null
     };
     room.players.set(playerId, { id: playerId, name, score: 0, socketId: socket.id });
     rooms.set(code, room);
@@ -226,6 +273,8 @@ io.on("connection", (socket) => {
     room.topic = pickTopic(room.language, room.usedTopics);
     room.usedTopics.push(room.topic);
     room.submissions.clear();
+    room.drafts.clear();
+    startRoundTimer(room);
     broadcastAvailableRooms();
     broadcastRoom(room);
     if (typeof acknowledge === "function") {
@@ -240,6 +289,11 @@ io.on("connection", (socket) => {
       return;
     }
     const { room, player } = entry;
+    if (room.timedRoundEndsAt && Date.now() >= room.timedRoundEndsAt) {
+      finishRound(room, true);
+      sendError(acknowledge, "time_expired");
+      return;
+    }
     if (room.submissions.has(player.id)) {
       sendError(acknowledge, "already_submitted");
       return;
@@ -251,6 +305,7 @@ io.on("connection", (socket) => {
     }
 
     room.submissions.set(player.id, validation.words);
+    room.drafts.delete(player.id);
     if ([...room.players.keys()].every((id) => room.submissions.has(id))) {
       finishRound(room);
     } else {
@@ -258,6 +313,24 @@ io.on("connection", (socket) => {
     }
     if (typeof acknowledge === "function") {
       acknowledge({ ok: true });
+    }
+  });
+
+  socket.on("update-draft", (payload) => {
+    const entry = getPlayer(socket);
+    if (!entry || entry.room.status !== "playing" || !entry.room.timeLimitSeconds) {
+      return;
+    }
+    const { room, player } = entry;
+    if (room.timedRoundEndsAt && Date.now() >= room.timedRoundEndsAt) {
+      return;
+    }
+    if (room.submissions.has(player.id)) {
+      return;
+    }
+    const draft = normalizeDraftWords(payload?.words);
+    if (draft.ok) {
+      room.drafts.set(player.id, draft.words);
     }
   });
 
@@ -277,8 +350,10 @@ io.on("connection", (socket) => {
     room.topic = pickTopic(room.language, room.usedTopics);
     room.usedTopics.push(room.topic);
     room.submissions.clear();
+    room.drafts.clear();
     room.roundResults = null;
     room.status = "playing";
+    startRoundTimer(room);
     broadcastRoom(room);
     if (typeof acknowledge === "function") {
       acknowledge({ ok: true });

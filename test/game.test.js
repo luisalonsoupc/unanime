@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { TOPICS, normalizeWord, validateWords, scoreRound } = require("../game");
+const { TOPICS, normalizeWord, validateWords, normalizeDraftWords, scoreRound } = require("../game");
 
 test("provides 500 unique topics for each language", () => {
   assert.deepEqual(Object.keys(TOPICS).sort(), ["ca", "en", "es"]);
@@ -44,6 +44,17 @@ test("requires eight distinct, non-empty normalized words", () => {
   );
 });
 
+test("normalizes written draft words and ignores blank or repeated entries", () => {
+  assert.deepEqual(normalizeDraftWords(["árbol", "", "ARBOL", "mar"]), {
+    ok: true,
+    words: ["ARBOL", "MAR"]
+  });
+  assert.deepEqual(normalizeDraftWords(["a".repeat(33)]), {
+    ok: false,
+    error: "invalid_words"
+  });
+});
+
 test("scores a shared word once for each other player who wrote it", () => {
   const results = scoreRound(new Map([
     ["ana", ["SOL", "MAR"]],
@@ -57,4 +68,31 @@ test("scores a shared word once for each other player who wrote it", () => {
     { word: "MAR", points: 1 }
   ]);
   assert.equal(results.get("bea").score, 2);
+});
+
+test("adds one order bonus per matching player who submitted later", () => {
+  const results = scoreRound(new Map([
+    ["ana", ["SOL"]],
+    ["bea", ["SOL"]],
+    ["cami", ["SOL"]]
+  ]), true);
+
+  assert.equal(results.get("ana").score, 4);
+  assert.deepEqual(results.get("ana").words, [{ word: "SOL", points: 4, orderBonus: 2 }]);
+  assert.equal(results.get("bea").score, 3);
+  assert.deepEqual(results.get("bea").words, [{ word: "SOL", points: 3, orderBonus: 1 }]);
+  assert.equal(results.get("cami").score, 2);
+  assert.deepEqual(results.get("cami").words, [{ word: "SOL", points: 2, orderBonus: 0 }]);
+});
+
+test("does not award an order bonus for players whose words were saved as drafts", () => {
+  const results = scoreRound(new Map([
+    ["ana", ["SOL"]],
+    ["bea", ["SOL"]],
+    ["cami", ["SOL"]]
+  ]), true, ["ana", "bea"]);
+
+  assert.equal(results.get("ana").score, 3);
+  assert.equal(results.get("bea").score, 2);
+  assert.equal(results.get("cami").score, 2);
 });

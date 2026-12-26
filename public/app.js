@@ -14,6 +14,12 @@ const translations = {
     namePlaceholder: "¿Cómo te llamas?",
     languageLabel: "Idioma de la partida",
     roundsLabel: "Número de rondas",
+    timeLimitOption: "Limitar el tiempo para escribir",
+    timeLimitLabel: "Tiempo por ronda",
+    submissionOrderOption: "Bonificar por enviar antes",
+    submissionOrderDescription: "Gana puntos extra por cada jugador que coincida contigo y envíe después.",
+    timerRemaining: "Tiempo restante",
+    orderBonus: "por enviar antes",
     createButton: "Crear partida",
     joinTitle: "Unirse a una partida",
     codeLabel: "O introduce un código",
@@ -56,6 +62,8 @@ const translations = {
       invalid_name: "Escribe un nombre de hasta 24 caracteres.",
       invalid_language: "Elige un idioma válido.",
       invalid_rounds: "El número de rondas debe estar entre 1 y 20.",
+      invalid_time_limit: "Elige un límite de tiempo válido.",
+      time_expired: "Se ha acabado el tiempo; tus palabras escritas se puntuarán.",
       room_not_found: "No se ha encontrado esa partida. Comprueba el código.",
       select_game: "Selecciona una partida o introduce su código.",
       game_started: "Esta partida ya ha empezado y no admite más jugadores.",
@@ -83,6 +91,12 @@ const translations = {
     namePlaceholder: "What should we call you?",
     languageLabel: "Game language",
     roundsLabel: "Number of rounds",
+    timeLimitOption: "Set a writing time limit",
+    timeLimitLabel: "Time per round",
+    submissionOrderOption: "Reward earlier submissions",
+    submissionOrderDescription: "Earn extra points for each player who matches your word and submits later.",
+    timerRemaining: "Time remaining",
+    orderBonus: "for submitting earlier",
     createButton: "Create game",
     joinTitle: "Join a game",
     codeLabel: "Or enter a code",
@@ -125,6 +139,8 @@ const translations = {
       invalid_name: "Enter a name of up to 24 characters.",
       invalid_language: "Choose a valid language.",
       invalid_rounds: "The number of rounds must be between 1 and 20.",
+      invalid_time_limit: "Choose a valid time limit.",
+      time_expired: "Time is up; your written words will be scored.",
       room_not_found: "Game not found. Check the code.",
       select_game: "Select a game or enter its code.",
       game_started: "This game has already started and cannot accept players.",
@@ -152,6 +168,12 @@ const translations = {
     namePlaceholder: "Com et dius?",
     languageLabel: "Idioma de la partida",
     roundsLabel: "Nombre de rondes",
+    timeLimitOption: "Limitar el temps per escriure",
+    timeLimitLabel: "Temps per ronda",
+    submissionOrderOption: "Bonificar per enviar abans",
+    submissionOrderDescription: "Guanya punts extra per cada jugador que coincideixi amb tu i enviï després.",
+    timerRemaining: "Temps restant",
+    orderBonus: "per enviar abans",
     createButton: "Crear partida",
     joinTitle: "Unir-se a una partida",
     codeLabel: "O introdueix un codi",
@@ -194,6 +216,8 @@ const translations = {
       invalid_name: "Escriu un nom de fins a 24 caràcters.",
       invalid_language: "Tria un idioma vàlid.",
       invalid_rounds: "El nombre de rondes ha de ser entre 1 i 20.",
+      invalid_time_limit: "Tria un límit de temps vàlid.",
+      time_expired: "S'ha acabat el temps; es puntuaran les paraules escrites.",
       room_not_found: "No s'ha trobat la partida. Comprova el codi.",
       select_game: "Selecciona una partida o introdueix-ne el codi.",
       game_started: "Aquesta partida ja ha començat i no admet més jugadors.",
@@ -222,6 +246,9 @@ const elements = {
   availableRooms: document.querySelector("#availableRooms"),
   language: document.querySelector("#language"),
   rounds: document.querySelector("#rounds"),
+  timeLimitEnabled: document.querySelector("#timeLimitEnabled"),
+  timeLimitSeconds: document.querySelector("#timeLimitSeconds"),
+  rewardSubmissionOrder: document.querySelector("#rewardSubmissionOrder"),
   roomCodeInput: document.querySelector("#roomCodeInput"),
   roomCodeDisplay: document.querySelector("#roomCodeDisplay"),
   copyCodeButton: document.querySelector("#copyCodeButton"),
@@ -235,6 +262,7 @@ const elements = {
   startButton: document.querySelector("#startButton"),
   roundLabel: document.querySelector("#roundLabel"),
   progressLabel: document.querySelector("#progressLabel"),
+  roundTimer: document.querySelector("#roundTimer"),
   topicHeading: document.querySelector("#topicHeading"),
   wordsForm: document.querySelector("#wordsForm"),
   wordInputs: document.querySelector("#wordInputs"),
@@ -257,6 +285,7 @@ let session = readSession();
 let hasJoined = false;
 let availableRooms = [];
 let inputRoundNumber = null;
+let currentStateReceivedAt = 0;
 
 function readSession() {
   try {
@@ -400,7 +429,7 @@ function renderPlaying(state) {
   const alreadySubmitted = state.players.find((player) => player.id === state.playerId)?.submitted;
   const previousWords = state.roundNumber === inputRoundNumber
     ? [...elements.wordInputs.querySelectorAll("input")].map((input) => input.value)
-    : [];
+    : state.draftWords || [];
   inputRoundNumber = state.roundNumber;
   elements.wordInputs.replaceChildren();
   for (let index = 0; index < 8; index += 1) {
@@ -425,6 +454,26 @@ function renderPlaying(state) {
   elements.submittedMessage.hidden = !alreadySubmitted;
   elements.submittedMessage.textContent = translations[language].submitted;
   renderPlayerList(elements.playingPlayers, state.players, true);
+  updateRoundTimer();
+}
+
+function updateRoundTimer() {
+  const remainingMs = currentState?.status === "playing" ? currentState.timeRemainingMs : null;
+  if (remainingMs === null || remainingMs === undefined) {
+    elements.roundTimer.hidden = true;
+    return;
+  }
+  const secondsRemaining = Math.max(0, Math.ceil((remainingMs - (performance.now() - currentStateReceivedAt)) / 1000));
+  const minutes = Math.floor(secondsRemaining / 60);
+  const seconds = String(secondsRemaining % 60).padStart(2, "0");
+  elements.roundTimer.textContent = `${translations[language].timerRemaining}: ${minutes}:${seconds}`;
+  elements.roundTimer.hidden = false;
+  if (secondsRemaining === 0) {
+    elements.wordInputs.querySelectorAll("input").forEach((input) => {
+      input.disabled = true;
+    });
+    elements.submitButton.disabled = true;
+  }
 }
 
 function renderResults(state) {
@@ -455,7 +504,7 @@ function renderResults(state) {
       const score = document.createElement("span");
       score.className = "word-points";
       score.textContent = entry.points > 0
-        ? `+${entry.points} ${translations[language].wordPoints}`
+        ? `+${entry.points} ${translations[language].wordPoints}${entry.orderBonus ? ` (+${entry.orderBonus} ${translations[language].orderBonus})` : ""}`
         : translations[language].noPoints;
       word.append(text, score);
       words.append(word);
@@ -511,6 +560,7 @@ function renderResults(state) {
 
 function renderState(state) {
   currentState = state;
+  currentStateReceivedAt = performance.now();
   setLanguage(state.language);
   elements.homeView.hidden = true;
   elements.gameView.hidden = false;
@@ -535,7 +585,9 @@ elements.createForm.addEventListener("submit", (event) => {
   emitWithAck("create-room", {
     name,
     language: elements.language.value,
-    rounds: Number(elements.rounds.value)
+    rounds: Number(elements.rounds.value),
+    timeLimitSeconds: elements.timeLimitEnabled.checked ? Number(elements.timeLimitSeconds.value) : 0,
+    rewardSubmissionOrder: elements.rewardSubmissionOrder.checked
   }, elements.homeError);
 });
 
@@ -558,6 +610,19 @@ elements.wordsForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const words = [...elements.wordInputs.querySelectorAll("input")].map((input) => normalizeWord(input.value));
   emitWithAck("submit-words", { words }, elements.gameError);
+});
+
+elements.wordInputs.addEventListener("input", () => {
+  const myPlayer = currentState?.players.find((player) => player.id === currentState.playerId);
+  if (currentState?.status === "playing" && currentState.timeLimitSeconds && !myPlayer?.submitted) {
+    socket.emit("update-draft", {
+      words: [...elements.wordInputs.querySelectorAll("input")].map((input) => input.value)
+    });
+  }
+});
+
+elements.timeLimitEnabled.addEventListener("change", () => {
+  elements.timeLimitSeconds.disabled = !elements.timeLimitEnabled.checked;
 });
 
 elements.nextButton.addEventListener("click", () => {
@@ -595,6 +660,7 @@ elements.roomCodeInput.addEventListener("input", () => {
 });
 
 elements.language.addEventListener("change", () => setLanguage(elements.language.value));
+window.setInterval(updateRoundTimer, 250);
 
 socket.on("connect", () => {
   if (session?.roomCode && session?.playerId && !hasJoined) {
