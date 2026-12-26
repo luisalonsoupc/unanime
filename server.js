@@ -106,14 +106,21 @@ function finishRound(room, includeDrafts = false) {
   }
   room.timedRoundEndsAt = null;
   const submittedPlayerIds = [...room.submissions.keys()];
+  const deadlinePlayerIds = [];
   if (includeDrafts) {
     for (const [playerId, words] of room.drafts) {
       if (!room.submissions.has(playerId) && words.length > 0) {
         room.submissions.set(playerId, words);
+        deadlinePlayerIds.push(playerId);
       }
     }
   }
-  room.roundResults = scoreRound(room.submissions, room.rewardSubmissionOrder, submittedPlayerIds);
+  room.roundResults = scoreRound(
+    room.submissions,
+    room.rewardSubmissionOrder,
+    submittedPlayerIds,
+    deadlinePlayerIds
+  );
   room.drafts.clear();
   for (const [playerId, result] of room.roundResults) {
     room.players.get(playerId).score += result.score;

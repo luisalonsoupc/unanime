@@ -85,14 +85,26 @@ test("adds one order bonus per matching player who submitted later", () => {
   assert.deepEqual(results.get("cami").words, [{ word: "SOL", points: 2, orderBonus: 0 }]);
 });
 
-test("does not award an order bonus for players whose words were saved as drafts", () => {
+test("counts submissions before the deadline as earlier than words saved at the deadline", () => {
   const results = scoreRound(new Map([
     ["ana", ["SOL"]],
     ["bea", ["SOL"]],
     ["cami", ["SOL"]]
-  ]), true, ["ana", "bea"]);
+  ]), true, ["ana", "bea"], ["cami"]);
 
-  assert.equal(results.get("ana").score, 3);
+  assert.equal(results.get("ana").score, 4);
+  assert.equal(results.get("bea").score, 3);
+  assert.equal(results.get("cami").score, 2);
+});
+
+test("does not award order bonuses between players whose drafts expire together", () => {
+  const results = scoreRound(new Map([
+    ["ana", ["SOL"]],
+    ["bea", ["SOL"]],
+    ["cami", ["SOL"]]
+  ]), true, ["ana"], ["bea", "cami"]);
+
+  assert.equal(results.get("ana").score, 4);
   assert.equal(results.get("bea").score, 2);
   assert.equal(results.get("cami").score, 2);
 });

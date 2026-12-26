@@ -79,7 +79,12 @@ function normalizeDraftWords(values) {
   return { ok: true, words };
 }
 
-function scoreRound(submissions, rewardSubmissionOrder = false, orderedPlayerIds = [...submissions.keys()]) {
+function scoreRound(
+  submissions,
+  rewardSubmissionOrder = false,
+  orderedPlayerIds = [...submissions.keys()],
+  deadlinePlayerIds = []
+) {
   const counts = new Map();
   for (const words of submissions.values()) {
     for (const word of words) {
@@ -93,7 +98,9 @@ function scoreRound(submissions, rewardSubmissionOrder = false, orderedPlayerIds
       const basePoints = (counts.get(word) || 0) - 1;
       const submissionIndex = orderedPlayerIds.indexOf(playerId);
       const orderBonus = rewardSubmissionOrder && submissionIndex !== -1
-        ? orderedPlayerIds.slice(submissionIndex + 1).filter((otherPlayerId) => submissions.get(otherPlayerId)?.includes(word)).length
+        ? orderedPlayerIds.slice(submissionIndex + 1)
+            .filter((otherPlayerId) => submissions.get(otherPlayerId)?.includes(word)).length +
+          deadlinePlayerIds.filter((otherPlayerId) => submissions.get(otherPlayerId)?.includes(word)).length
         : 0;
       return rewardSubmissionOrder
         ? { word, points: basePoints + orderBonus, orderBonus }
